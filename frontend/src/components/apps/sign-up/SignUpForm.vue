@@ -1,0 +1,195 @@
+<script setup lang="ts">
+import {type HTMLAttributes, ref} from 'vue'
+
+import {cn, goToPage} from '@/lib/utils.ts'
+import {Button} from '@/components/ui/button'
+import {Input} from '@/components/ui/input'
+import axios from "axios";
+import {useForm} from "vee-validate";
+import {signUpForm} from "@/lib/forms.ts";
+import {FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
+import {toast} from "vue-sonner";
+import {useRouter} from "vue-router";
+import Logo from "@/components/Logo.vue";
+
+const props = defineProps<{
+    class?: HTMLAttributes['class']
+}>()
+
+const router = useRouter()
+const email = ref('');
+const username = ref('');
+const password = ref('');
+const repeatPassword = ref('');
+
+const {handleSubmit, setErrors} = useForm({
+    validationSchema: signUpForm,
+});
+
+const navigateToGoogle = () => {
+    window.location.href = `${import.meta.env.VITE_BACKEND_URL}/connect/google`
+}
+
+const onSubmit = handleSubmit((values) => {
+    const data = {
+        'email': values.email,
+        'username': values.username,
+        'password': values.password,
+    };
+
+    axios.post(import.meta.env.VITE_BACKEND_URL + '/sign-up', data, {
+        withCredentials: true
+    })
+        .then(response => {
+            if (response.status === 201) {
+                goToPage('/dashboard');
+            }
+        })
+        .catch(error => {
+            if (error.response?.status === 422 && error.response.data.violations) {
+                const backendErrors = {}
+
+                error.response.data.violations.forEach(violation => {
+                    backendErrors[violation.propertyPath] = violation.title
+                })
+
+                setErrors(backendErrors)
+            } else if (error.response?.status === 401) {
+                toast.error(error.response.data.message);
+            } else {
+                toast.error('Womp womp');
+                console.error(error);
+            }
+        });
+});
+</script>
+
+<template>
+    <div :class="cn('flex flex-col gap-6', props.class)">
+        <form @submit="onSubmit">
+            <div class="flex flex-col gap-6">
+                <div class="flex flex-col items-center gap-2">
+                    <div
+                        @click="router.push('/')"
+                        class="flex flex-col items-center gap-2 font-medium"
+                    >
+                        <div class="flex size-8 items-center justify-center rounded-md">
+                            <Logo />
+                        </div>
+                        <span class="sr-only"></span>
+                    </div>
+                    <h1 class="text-xl font-bold text-center">
+                        Welcome to <br/>
+                        The Greatest Mindmapping Software Ever
+                    </h1>
+                    <div class="text-center text-sm">
+                        Already have an account?
+                        <RouterLink to="login" class="underline underline-offset-4">
+                            Log in
+                        </RouterLink>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-6">
+                    <div class="grid gap-3">
+                        <FormField
+                            v-slot="{componentField}"
+                            name="email"
+                        >
+                            <FormItem class="form-fields__form-item">
+                                <FormLabel>
+                                    Email
+                                </FormLabel>
+                                <FormControl>
+                                    <Input
+                                        id="email"
+                                        v-model="email"
+                                        placeholder="m@example.com"
+                                        type="email"
+                                        v-bind="componentField"
+                                    />
+                                </FormControl>
+                                <FormMessage/>
+                            </FormItem>
+                        </FormField>
+                        <FormField
+                            v-slot="{componentField}"
+                            name="username"
+                        >
+                            <FormItem class="form-fields__form-item">
+                                <FormLabel>
+                                    Username
+                                </FormLabel>
+                                <FormControl>
+                                    <Input
+                                        id="username"
+                                        v-model="username"
+                                        v-bind="componentField"
+                                    />
+                                </FormControl>
+                                <FormMessage/>
+                            </FormItem>
+                        </FormField>
+                        <FormField
+                            v-slot="{componentField}"
+                            name="password"
+                        >
+                            <FormItem class="form-fields__form-item">
+                                <FormLabel>
+                                    Password
+                                </FormLabel>
+                                <FormControl>
+                                    <Input
+                                        id="password"
+                                        v-model="password"
+                                        type="password"
+                                        v-bind="componentField"
+                                    />
+                                </FormControl>
+                                <FormMessage/>
+                            </FormItem>
+                        </FormField>
+                        <FormField
+                            v-slot="{componentField}"
+                            name="repeatPassword"
+                        >
+                            <FormItem class="form-fields__form-item">
+                                <FormLabel>
+                                    Repeat password
+                                </FormLabel>
+                                <FormControl>
+                                    <Input
+                                        id="repeatPassword"
+                                        v-model="repeatPassword"
+                                        type="password"
+                                        v-bind="componentField"
+                                    />
+                                </FormControl>
+                                <FormMessage/>
+                            </FormItem>
+                        </FormField>
+                    </div>
+                    <Button type="submit" class="w-full">
+                        Sign Up
+                    </Button>
+                </div>
+                <div
+                    class="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
+          <span class="bg-background text-muted-foreground relative z-10 px-2">
+            Or
+          </span>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-1">
+                    <Button variant="outline" type="button" class="w-full" @click="navigateToGoogle">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path
+                                d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
+                                fill="currentColor"
+                            />
+                        </svg>
+                        Continue with Google
+                    </Button>
+                </div>
+            </div>
+        </form>
+    </div>
+</template>
