@@ -8,7 +8,6 @@ import {
     Baseline,
     EllipsisVertical,
     Image,
-    Link2,
     Palette,
     Paperclip,
     Smile,
@@ -69,78 +68,91 @@ function saveLabel() {
 
 <template>
     <NodeToolbar :is-visible="data.toolbarVisible" :position="data.toolbarPosition">
-<!--        <TooltipProvider>-->
-<!--            <Tooltip>-->
-<!--                <TooltipTrigger as-child>-->
-<!--                    <Button variant="ghost">-->
-<!--                        <Workflow/>-->
-<!--                    </Button>-->
-<!--                </TooltipTrigger>-->
-<!--                <TooltipContent>-->
-<!--                    <p>Add connection</p>-->
-<!--                </TooltipContent>-->
-<!--            </Tooltip>-->
-<!--        </TooltipProvider>-->
-<!--        <TooltipProvider>-->
-<!--            <Tooltip>-->
-<!--                <TooltipTrigger as-child>-->
-<!--                    <Button variant="ghost">-->
-<!--                        <Text/>-->
-<!--                    </Button>-->
-<!--                </TooltipTrigger>-->
-<!--                <TooltipContent>-->
-<!--                    <p>Add note</p>-->
-<!--                </TooltipContent>-->
-<!--            </Tooltip>-->
-<!--        </TooltipProvider>-->
-<!--        <TooltipProvider>-->
-<!--            <Tooltip>-->
-<!--                <TooltipTrigger as-child>-->
-<!--                    <Button variant="ghost">-->
-<!--                        <Image/>-->
-<!--                    </Button>-->
-<!--                </TooltipTrigger>-->
-<!--                <TooltipContent>-->
-<!--                    <p>Add image</p>-->
-<!--                </TooltipContent>-->
-<!--            </Tooltip>-->
-<!--        </TooltipProvider>-->
-<!--        <TooltipProvider>-->
-<!--            <Tooltip>-->
-<!--                <TooltipTrigger as-child>-->
-<!--                    <Button variant="ghost">-->
-<!--                        <Paperclip/>-->
-<!--                    </Button>-->
-<!--                </TooltipTrigger>-->
-<!--                <TooltipContent>-->
-<!--                    <p>Add file</p>-->
-<!--                </TooltipContent>-->
-<!--            </Tooltip>-->
-<!--        </TooltipProvider>-->
-<!--        <TooltipProvider>-->
-<!--            <Tooltip>-->
-<!--                <TooltipTrigger as-child>-->
-<!--                    <Button variant="ghost">-->
-<!--                        <Smile/>-->
-<!--                    </Button>-->
-<!--                </TooltipTrigger>-->
-<!--                <TooltipContent>-->
-<!--                    <p>Add icon</p>-->
-<!--                </TooltipContent>-->
-<!--            </Tooltip>-->
-<!--        </TooltipProvider>-->
-<!--        <TooltipProvider>-->
-<!--            <Tooltip>-->
-<!--                <TooltipTrigger as-child>-->
-<!--                    <Button variant="ghost">-->
-<!--                        <Link2/>-->
-<!--                    </Button>-->
-<!--                </TooltipTrigger>-->
-<!--                <TooltipContent>-->
-<!--                    <p>Add link</p>-->
-<!--                </TooltipContent>-->
-<!--            </Tooltip>-->
-<!--        </TooltipProvider>-->
+        <TooltipProvider>
+            <Tooltip>
+<!--                todo maybe not?-->
+                <TooltipTrigger as-child>
+                    <Button variant="ghost">
+                        <Workflow/>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Add connection</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger as-child>
+                    <Button variant="ghost">
+                        <Text/>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Add note</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger as-child>
+                    <Button variant="ghost">
+                        <Image/>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Add image</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger as-child>
+                    <Button variant="ghost">
+                        <Paperclip/>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Add file</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger as-child>
+                    <Button variant="ghost">
+                        <Smile/>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Add icon</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger as-child>
+                    <Button variant="ghost">
+                        <Palette/>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Add image</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger as-child>
+                    <Button variant="ghost">
+                        <Baseline/>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Text color</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger as-child>
@@ -173,8 +185,6 @@ function saveLabel() {
 <!--                    <MenubarItem>Paste-->
 <!--                        <MenubarShortcut>Ctrl+V</MenubarShortcut>-->
 <!--                    </MenubarItem>-->
-<!--                    <MenubarSeparator/>-->
-<!--                    <MenubarItem>Copy link</MenubarItem>-->
                 </MenubarContent>
             </MenubarMenu>
         </Menubar>

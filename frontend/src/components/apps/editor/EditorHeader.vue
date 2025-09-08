@@ -7,6 +7,7 @@ import {ref} from "vue";
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from "@/components/ui/tooltip";
 import {Label} from "@/components/ui/label";
 import Logo from "@/components/Logo.vue";
+import ShareModal from "@/components/apps/shared/ShareModal.vue";
 
 const router = useRouter();
 
@@ -67,9 +68,11 @@ const props = defineProps<{
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger as-child>
-                        <Button variant="ghost">
-                            <Share2/>
-                        </Button>
+                        <ShareModal>
+                            <Button variant="ghost">
+                                <Share2/>
+                            </Button>
+                        </ShareModal>
                     </TooltipTrigger>
                     <TooltipContent>
                         <p>Share</p>
