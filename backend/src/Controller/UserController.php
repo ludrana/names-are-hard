@@ -31,7 +31,7 @@ class UserController extends AbstractController
     {
     }
 
-    #[Route('/login', name: 'login', methods: ['POST'], format: 'json')]
+    #[Route('/api/login', name: 'login', methods: ['POST'], format: 'json')]
     public function loginAction(#[MapRequestPayload] LoginDto $dto): JsonResponse
     {
         $user = $this->userRepository->findOneByEmail($dto->email);
@@ -44,7 +44,7 @@ class UserController extends AbstractController
         return $this->json(['message' => 'Login successful.', 'user' => $user]);
     }
 
-    #[Route('/sign-up', name: 'sign_up', methods: ['POST'], format: 'json')]
+    #[Route('api//sign-up', name: 'sign_up', methods: ['POST'], format: 'json')]
     public function signUpAction(#[MapRequestPayload] SignUpDto $dto): JsonResponse
     {
         $user = new User(new GmailMatcher())->assign($dto, $this->hasher);
@@ -55,7 +55,7 @@ class UserController extends AbstractController
         return $this->json(['message' => 'User created.', 'user' => $user], status: Response::HTTP_CREATED);
     }
 
-    #[Route('/user', name: 'edit_user', methods: ['POST'], format: 'json')]
+    #[Route('api/user', name: 'edit_user', methods: ['POST'], format: 'json')]
     public function editUser(#[CurrentUser] User $user, #[MapRequestPayload] EditUserDto $dto): JsonResponse
     {
         $user->setUsername($dto->username);

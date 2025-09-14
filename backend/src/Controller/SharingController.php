@@ -30,7 +30,7 @@ class SharingController extends AbstractController
     {
     }
 
-    #[Route('/map/{id}/share-list', name: 'map_share_list', requirements: ['id' => '\d+'], methods: ['GET'], format: 'json')]
+    #[Route('api/map/{id}/share-list', name: 'map_share_list', requirements: ['id' => '\d+'], methods: ['GET'], format: 'json')]
     public function getList(UserMindmap $mindmap): JsonResponse
     {
         return $this->json(
@@ -41,7 +41,7 @@ class SharingController extends AbstractController
         );
     }
 
-    #[Route('/map/{id}/share', name: 'map_share', requirements: ['id' => '\d+'], methods: ['POST'], format: 'json')]
+    #[Route('api/map/{id}/share', name: 'map_share', requirements: ['id' => '\d+'], methods: ['POST'], format: 'json')]
     public function share(UserMindmap $mindmap, #[CurrentUser] User $inviter, #[MapRequestPayload] ShareDto $shareDto): JsonResponse
     {
         $recipient = $this->userRepository->findOneByEmail($shareDto->email);
@@ -57,7 +57,7 @@ class SharingController extends AbstractController
         return $this->json(['data' => $shareEntry]);
     }
 
-    #[Route('/map/share/{id}', name: 'map_share_accept', requirements: ['id' => '\d+'], methods: ['GET'], format: 'json')]
+    #[Route('api/map/share/{id}', name: 'map_share_accept', requirements: ['id' => '\d+'], methods: ['GET'], format: 'json')]
     public function acceptShare(#[CurrentUser] User $user, MindmapShare $share): JsonResponse
     {
         $share->setStatus(MindmapShare::STATUS_OK);

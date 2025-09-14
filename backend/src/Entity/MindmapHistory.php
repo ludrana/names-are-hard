@@ -24,8 +24,11 @@ class MindmapHistory
     #[ORM\JoinColumn(nullable: false)]
     private User $author;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
-    private ?string $data = null;
+    #[ORM\Column(type: Types::JSON, nullable: true, options: ['jsonb' => true])]
+    private ?array $nodes = null;
+
+    #[ORM\Column(type: Types::JSON, nullable: true, options: ['jsonb' => true])]
+    private ?array $edges = null;
 
     #[ORM\Column]
     private \DateTimeImmutable $entryDate;
@@ -64,14 +67,26 @@ class MindmapHistory
         return $this;
     }
 
-    public function getData(): ?string
+    public function getNodes(): ?array
     {
-        return $this->data;
+        return $this->nodes;
     }
 
-    public function setData(?string $data): static
+    public function setNodes(?array $nodes): static
     {
-        $this->data = $data;
+        $this->nodes = $nodes;
+
+        return $this;
+    }
+
+    public function getEdges(): ?array
+    {
+        return $this->edges;
+    }
+
+    public function setEdges(?array $edges): static
+    {
+        $this->edges = $edges;
 
         return $this;
     }

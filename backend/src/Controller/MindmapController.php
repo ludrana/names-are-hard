@@ -4,32 +4,36 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\GraphDto;
 use App\Dto\MindmapDto;
 use App\Entity\MindmapHistory;
 use App\Entity\User;
 use App\Entity\UserMindmap;
 use App\Repository\MindmapHistoryRepository;
 use App\Repository\UserMindmapRepository;
+use App\Service\MindmapSaveService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\Update;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 class MindmapController extends AbstractController
 {
     public function __construct(
-        private readonly UserMindmapRepository  $repository,
+        private readonly UserMindmapRepository    $repository,
         private readonly MindmapHistoryRepository $mindmapHistoryRepository,
-        private readonly EntityManagerInterface $entityManager
+        private readonly EntityManagerInterface   $entityManager
     )
     {
     }
 
-    #[Route('/dashboard', name: 'dashboard', methods: ['GET'], format: 'json')]
+    #[Route('api/dashboard', name: 'dashboard', methods: ['GET'], format: 'json')]
     public function getUserMindmaps(
         #[CurrentUser] User       $user,
         #[MapQueryParameter] bool $authoredOnly = false,
@@ -44,7 +48,7 @@ class MindmapController extends AbstractController
         );
     }
 
-    #[Route('/map', name: 'create_map', methods: ['POST'], format: 'json')]
+    #[Route('api/map', name: 'create_map', methods: ['POST'], format: 'json')]
     public function create(#[CurrentUser] User $user, #[MapRequestPayload] MindmapDto $dto): JsonResponse
     {
         $map = new UserMindmap()
@@ -56,30 +60,72 @@ class MindmapController extends AbstractController
         return $this->json(['map' => $map]);
     }
 
-    #[Route('/map/{id}', name: 'get_map', methods: ['GET'], format: 'json')]
+    #[Route('api/map/{id}', name: 'get_map', methods: ['GET'], format: 'json')]
     public function getMap(#[CurrentUser] User $user, UserMindmap $mindmap): JsonResponse
     {
         $curr = $this->mindmapHistoryRepository->findOneBy(
             ['mindmap' => $mindmap],
             ['entryDate' => 'DESC']
         );
+        // TODO: colors + who's editing rn (maybe cache, filesystem will do)
+        $mercure = $this->renderBlockView(
+            'mercure/hub.html.twig',
+            'mercure',
+            [
+                'topic' => "https://localhost/map/{$mindmap->getId()}"
+            ]
+        );
 
-        return $this->json(['user' => $user, 'map' => $mindmap, 'graph' => $curr?->getData() ?? '']);
+        return $this->json(
+            [
+                'user' => $user,
+                'map' => $mindmap,
+                'graph' => [
+                    'nodes' => $curr?->getNodes() ?? [],
+                    'edges' => $curr?->getEdges() ?? [],
+                ],
+                'mercure' => $mercure,
+            ]
+        );
     }
 
-    #[Route('/map/{id}', name: 'save_map', methods: ['POST'], format: 'json')]
-    public function saveMap(#[CurrentUser] User $user, UserMindmap $mindmap, Request $request): JsonResponse
+    #[Route('api/map/{id}/history', name: 'get_map_history', methods: ['GET'], format: 'json')]
+    public function getMindmapHistory(UserMindmap $mindmap): JsonResponse
     {
-        $json = $request->getContent();
+        return $this->json($this->mindmapHistoryRepository->findBy(['mindmap' => $mindmap], ['entryDate' => 'DESC']));
+    }
+
+    #[Route('api/map/{id}', name: 'save_map', methods: ['POST'], format: 'json')]
+    public function saveMap(
+        #[CurrentUser] User           $user,
+        UserMindmap                   $mindmap,
+        #[MapRequestPayload] GraphDto $graphDto,
+        MindmapSaveService            $saveService,
+        HubInterface                  $hub,
+        Request                       $request,
+    ): JsonResponse
+    {
+        $history = $this->mindmapHistoryRepository->findOneBy(
+            ['mindmap' => $mindmap],
+            ['entryDate' => 'DESC']
+        );
+        $graph = $saveService->addGraphChanges($graphDto, $history?->getNodes(), $history?->getEdges());
 
         $history = new MindmapHistory()
             ->setMindmap($mindmap)
             ->setEntryDate(new \DateTimeImmutable())
-            ->setData($json)
+            ->setNodes($graph->nodes)
+            ->setEdges($graph->edges)
             ->setAuthor($user);
 
         $this->entityManager->persist($history);
         $this->entityManager->flush();
+
+        $update = new Update(
+            "https://localhost/api/map/{$mindmap->getId()}",
+            $request->getContent()
+        );
+        $hub->publish($update);
 
         return $this->json(['map' => $mindmap]);
     }

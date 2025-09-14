@@ -1,30 +1,13 @@
 <script setup lang="ts">
 
-import {Handle, Position, useVueFlow} from "@vue-flow/core";
+import {Handle, Position} from "@vue-flow/core";
 import {NodeToolbar} from "@vue-flow/node-toolbar";
 import {Button} from "@/components/ui/button";
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from "@/components/ui/tooltip";
-import {
-    Baseline,
-    EllipsisVertical,
-    Image,
-    Palette,
-    Paperclip,
-    Smile,
-    Text,
-    Trash2,
-    Workflow
-} from "lucide-vue-next";
-import {
-    Menubar,
-    MenubarContent,
-    MenubarItem,
-    MenubarMenu,
-    MenubarShortcut,
-    MenubarTrigger,
-    MenubarSeparator
-} from "@/components/ui/menubar";
+import {Baseline, EllipsisVertical, Image, Palette, Paperclip, Smile, Text, Trash2, Workflow} from "lucide-vue-next";
+import {Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger} from "@/components/ui/menubar";
 import {ref} from "vue";
+import {ColorPicker} from "primevue";
 
 interface NodeData {
     label: string,
@@ -46,8 +29,9 @@ const emit = defineEmits(['update:data']);
 
 const isEditing = ref(false);
 const localLabel = ref(props.data.label);
-
 const input = ref(null);
+const nodeColor = ref('abcdef');
+const textColor = ref('');
 
 function startEditing() {
     isEditing.value = true;
@@ -70,7 +54,7 @@ function saveLabel() {
     <NodeToolbar :is-visible="data.toolbarVisible" :position="data.toolbarPosition">
         <TooltipProvider>
             <Tooltip>
-<!--                todo maybe not?-->
+                <!--                todo maybe not?-->
                 <TooltipTrigger as-child>
                     <Button variant="ghost">
                         <Workflow/>
@@ -132,12 +116,10 @@ function saveLabel() {
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger as-child>
-                    <Button variant="ghost">
-                        <Palette/>
-                    </Button>
+                    <ColorPicker v-model="nodeColor"></ColorPicker>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Add image</p>
+                    <p>Node color</p>
                 </TooltipContent>
             </Tooltip>
         </TooltipProvider>
@@ -145,7 +127,7 @@ function saveLabel() {
             <Tooltip>
                 <TooltipTrigger as-child>
                     <Button variant="ghost">
-                        <Baseline/>
+                        <ColorPicker v-model="textColor"></ColorPicker>
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -175,16 +157,16 @@ function saveLabel() {
                 <MenubarContent>
                     <MenubarItem @click="addChild(id)">Add child</MenubarItem>
                     <MenubarItem @click="addSibling(id)">Add sibling</MenubarItem>
-<!--                    <MenubarSeparator/>-->
-<!--                    <MenubarItem>Cut-->
-<!--                        <MenubarShortcut>Ctrl+X</MenubarShortcut>-->
-<!--                    </MenubarItem>-->
-<!--                    <MenubarItem>Copy-->
-<!--                        <MenubarShortcut>Ctrl+C</MenubarShortcut>-->
-<!--                    </MenubarItem>-->
-<!--                    <MenubarItem>Paste-->
-<!--                        <MenubarShortcut>Ctrl+V</MenubarShortcut>-->
-<!--                    </MenubarItem>-->
+                    <!--                    <MenubarSeparator/>-->
+                    <!--                    <MenubarItem>Cut-->
+                    <!--                        <MenubarShortcut>Ctrl+X</MenubarShortcut>-->
+                    <!--                    </MenubarItem>-->
+                    <!--                    <MenubarItem>Copy-->
+                    <!--                        <MenubarShortcut>Ctrl+C</MenubarShortcut>-->
+                    <!--                    </MenubarItem>-->
+                    <!--                    <MenubarItem>Paste-->
+                    <!--                        <MenubarShortcut>Ctrl+V</MenubarShortcut>-->
+                    <!--                    </MenubarItem>-->
                 </MenubarContent>
             </MenubarMenu>
         </Menubar>

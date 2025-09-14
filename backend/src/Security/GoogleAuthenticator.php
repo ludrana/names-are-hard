@@ -76,7 +76,7 @@ class GoogleAuthenticator extends OAuth2Authenticator
      */
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        return new RedirectResponse('http://localhost:5173/dashboard');
+        return new RedirectResponse('https://localhost/dashboard');
     }
 
     /**

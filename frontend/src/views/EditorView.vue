@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import {useVueFlow, VueFlow} from "@vue-flow/core";
-import {onBeforeUnmount, onMounted, ref} from "vue";
+import {onBeforeUnmount, onMounted, ref, watch} from "vue";
 import EditorHeader from "@/components/apps/editor/EditorHeader.vue";
 import {Controls} from "@vue-flow/controls";
 import '@vue-flow/controls/dist/style.css';
@@ -14,6 +14,7 @@ import axios from "axios";
 import {Toaster} from "@/components/ui/sonner";
 import {toast} from "vue-sonner";
 import cloneDeep from 'lodash.clonedeep';
+import {useEventSource} from "@vueuse/core";
 
 const container = ref();
 const header = ref();
@@ -22,6 +23,21 @@ const vueFlowRef = ref();
 const savedData = ref(null);
 const route = useRoute();
 const {addNodes, removeNodes, getNodes, addEdges, getEdges, setNodes, setEdges} = useVueFlow()
+const mercureHost = import.meta.env.VITE_MERCURE_URL
+const host = import.meta.env.VITE_BACKEND_URL
+const { data } = useEventSource(
+    mercureHost + '/.well-known/mercure?topic=' + host + '/map/' + route.params.id,
+    [],
+    {
+    withCredentials: true
+})
+
+watch(data, (newData) => {
+    if (newData) {
+        console.log(newData)
+    }
+})
+
 const resizeHandler = () => {
     if (container.value && header.value) {
         container.value.style.width = `${window.innerWidth}px`;
@@ -31,37 +47,43 @@ const resizeHandler = () => {
 
 };
 
-function addNode() {
+async function addNode() {
     const position = findPosition()
 
     const newNode = {
         id: generateId(),
-        label: `Node`,
         position,
         type: 'custom',
         data: {
             label: 'New Node',
-            isEditing: false,
             inputs: [],
             outputs: []
         }
     }
 
-    addNodes(cloneDeep(newNode))
-    setTimeout(() => vueFlowRef.value?.fitView({duration: 500, padding: 0.2}), 100);
+    if (await save({action: 'add', node: newNode})) {
+        addNodes(cloneDeep(newNode))
+        setTimeout(() => vueFlowRef.value?.fitView({duration: 500, padding: 0.2}), 100);
+    }
 }
 
-function save() {
+async function save(data) {
     const id = route.params.id;
-    const data = {'nodes': getNodes.value, 'edges': getEdges.value};
 
-    axios.post(import.meta.env.VITE_BACKEND_URL + '/map/' + id, data, {
+    return axios.post(import.meta.env.VITE_BACKEND_URL + '/map/' + id, data, {
         withCredentials: true
     })
         .then(response => {
             if (response.status !== 200) {
                 toast.error('Oops, something went wrong')
+                return false
+            } else {
+                return true
             }
+        })
+        .catch(error => {
+            toast.error('Oops, something went wrong')
+            return false
         })
 }
 
@@ -140,9 +162,9 @@ function addSibling(nodeId) {
 
     const parentId = currentNode.data.parentId;
 
-    // If node has no parent, treat itself as parent (optional behavior)
+    // If node has no parent, treat itself as parent ???
     const effectiveParentId = parentId || nodeId;
-    const newNode = addChildNode(effectiveParentId, getNodes, addNodes, addEdges);
+    addChildNode(effectiveParentId, getNodes, addNodes, addEdges);
     setTimeout(() => vueFlowRef.value?.fitView({duration: 500}), 100);
 }
 
@@ -189,12 +211,14 @@ function findPosition() {
     return {x: 200, y: 100}
 }
 
-function removeNode(id: string) {
-    removeNodes(id)
+async function removeNode(id: string) {
+    if (await save({action: 'delete', node: {id: id}})) {
+        removeNodes(id)
+    }
 }
 
 function updateNodeData(id, newData) {
-    // Update the node's data in your store or array
+    // todo partial update
     const node = nodes.value.find(n => n.id === id);
     if (node) {
         node.data = newData;
@@ -212,9 +236,7 @@ onMounted(() => {
         .then(response => {
             if (response.status === 200) {
                 user.value = response.data.user
-                if (response.data.graph !== '') {
-                    savedData.value = JSON.parse(response.data.graph)
-                }
+                savedData.value = response.data.graph
             }
         })
         .catch(error => {
@@ -235,8 +257,6 @@ onBeforeUnmount(() => {
 
 function onPaneReady() {
     if (savedData.value) {
-        const cleanedNodes = savedData.value.nodes.map(node => ({ ...node, dimensions: undefined, initialized: false }));
-        console.log(cleanedNodes);
         nodes.value = savedData.value.nodes;
         edges.value = savedData.value.edges;
         useVueFlow().fitView();
@@ -260,8 +280,6 @@ const edges = ref([]);
             :edges="edges"
             ref="vueFlowRef"
             v-if="user"
-            @nodesChange="save"
-            @edgesChange="save"
             @paneReady="onPaneReady"
         >
             <template #node-custom="nodeProps">

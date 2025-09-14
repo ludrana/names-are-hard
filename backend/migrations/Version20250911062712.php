@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20250803024216 extends AbstractMigration
+final class Version20250911062712 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -21,7 +21,13 @@ final class Version20250803024216 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(<<<'SQL'
-            ALTER TABLE mindmap_history ALTER data TYPE TEXT
+            ALTER TABLE mindmap_history ADD edges JSONB DEFAULT NULL
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE mindmap_history ADD nodes JSONB DEFAULT NULL
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE mindmap_history DROP COLUMN data
         SQL);
     }
 
@@ -29,7 +35,13 @@ final class Version20250803024216 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->addSql(<<<'SQL'
-            ALTER TABLE mindmap_history ALTER data TYPE JSONB
+            ALTER TABLE mindmap_history ADD data JSONB DEFAULT NULL
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE mindmap_history DROP nodes
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE mindmap_history DROP edges
         SQL);
     }
 }

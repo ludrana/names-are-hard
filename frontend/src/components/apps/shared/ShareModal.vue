@@ -41,7 +41,7 @@ const mock = [
     <DialogTrigger>
         <slot></slot>
     </DialogTrigger>
-    <DialogContent class="sm:max-w-[60vw] grid-rows-[auto_minmax(0,1fr)_auto] p-0 max-h-[90dvh]">
+    <DialogContent class="max-w-[60vw] grid-rows-[auto_minmax(0,1fr)_auto] p-0 max-h-[90dvh]">
         <DialogHeader class="p-6 pb-3">
             <DialogTitle>Share your mindmap</DialogTitle>
             <DialogDescription>Send invites to start working together</DialogDescription>

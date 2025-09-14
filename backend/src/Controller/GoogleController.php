@@ -15,7 +15,7 @@ class GoogleController extends AbstractController
     {
     }
 
-    #[Route('connect/google', name: 'connect_google', methods: ['GET'])]
+    #[Route('api/connect/google', name: 'connect_google', methods: ['GET'])]
     public function connectAction(): RedirectResponse
     {
         return $this->registry
@@ -23,7 +23,7 @@ class GoogleController extends AbstractController
             ->redirect(['email', 'profile']);
     }
 
-    #[Route('/login/check-google', name: 'connect_google_check', methods: ['GET'])]
+    #[Route('api/login/check-google', name: 'connect_google_check', methods: ['GET'])]
     public function connectCheckAction(): void
     {
     }

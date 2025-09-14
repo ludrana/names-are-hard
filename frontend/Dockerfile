@@ -1,4 +1,9 @@
-FROM ubuntu:latest
-LABEL authors="b-dia"
+FROM node:24-alpine
 
-ENTRYPOINT ["top", "-b"]
+WORKDIR /usr/app
+
+COPY ./ ./
+
+RUN npm install --force --loglevel verbose
+
+CMD ["npx", "vite", "--host", "0.0.0.0"]
