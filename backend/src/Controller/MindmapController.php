@@ -10,6 +10,7 @@ use App\Entity\MindmapHistory;
 use App\Entity\User;
 use App\Entity\UserMindmap;
 use App\Repository\MindmapHistoryRepository;
+use App\Repository\MindmapShareRepository;
 use App\Repository\UserMindmapRepository;
 use App\Service\MindmapSaveService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,6 +29,7 @@ class MindmapController extends AbstractController
     public function __construct(
         private readonly UserMindmapRepository    $repository,
         private readonly MindmapHistoryRepository $mindmapHistoryRepository,
+        private readonly MindmapShareRepository $mindmapShareRepository,
         private readonly EntityManagerInterface   $entityManager
     )
     {
@@ -67,7 +69,6 @@ class MindmapController extends AbstractController
             ['mindmap' => $mindmap],
             ['entryDate' => 'DESC']
         );
-        // TODO: colors + who's editing rn (maybe cache, filesystem will do)
         $mercure = $this->renderBlockView(
             'mercure/hub.html.twig',
             'mercure',
@@ -75,11 +76,15 @@ class MindmapController extends AbstractController
                 'topic' => "https://localhost/map/{$mindmap->getId()}"
             ]
         );
+        $mindmapShare = $this->mindmapShareRepository->findOneBy(
+            ['mindmap' => $mindmap, 'usr' => $user],
+        );
 
         return $this->json(
             [
                 'user' => $user,
                 'map' => $mindmap,
+                'permission' => $mindmapShare?->getPermission(),
                 'graph' => [
                     'nodes' => $curr?->getNodes() ?? [],
                     'edges' => $curr?->getEdges() ?? [],

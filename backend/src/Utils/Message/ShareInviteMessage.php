@@ -24,7 +24,7 @@ class ShareInviteMessage
                 'recipient_name' => $recipient->getUsername(),
                 'inviter_name' => $inviter->getUsername(),
                 'mindmap_title' => $mindmap->getName(),
-                'accept_link' => "http://localhost:5173/dashboard?share={$share->getId()}"
+                'accept_link' => "https://localhost/api/map/share/{$share->getId()}"
             ]);
     }
 

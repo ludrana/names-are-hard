@@ -18,9 +18,10 @@ interface NodeData {
 interface Props {
     id: string,
     data: NodeData,
-    removeNode: Function
-    addChild: Function
-    addSibling: Function
+    removeNode: Function,
+    addChild: Function,
+    addSibling: Function,
+    isReadonly: boolean,
 }
 
 const props = defineProps<Props>()
@@ -51,7 +52,10 @@ function saveLabel() {
 </script>
 
 <template>
-    <NodeToolbar :is-visible="data.toolbarVisible" :position="data.toolbarPosition">
+    <NodeToolbar
+        :is-visible="data.toolbarVisible && !isReadonly"
+        :position="data.toolbarPosition"
+    >
         <TooltipProvider>
             <Tooltip>
                 <!--                todo maybe not?-->

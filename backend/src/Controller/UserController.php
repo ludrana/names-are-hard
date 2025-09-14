@@ -44,7 +44,7 @@ class UserController extends AbstractController
         return $this->json(['message' => 'Login successful.', 'user' => $user]);
     }
 
-    #[Route('api//sign-up', name: 'sign_up', methods: ['POST'], format: 'json')]
+    #[Route('api/sign-up', name: 'sign_up', methods: ['POST'], format: 'json')]
     public function signUpAction(#[MapRequestPayload] SignUpDto $dto): JsonResponse
     {
         $user = new User(new GmailMatcher())->assign($dto, $this->hasher);

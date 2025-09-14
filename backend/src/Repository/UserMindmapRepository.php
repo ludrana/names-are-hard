@@ -27,7 +27,9 @@ class UserMindmapRepository extends ServiceEntityRepository
                 SELECT um.*,
                    1 AS is_authored,
                    CASE WHEN EXISTS(
-                       SELECT FROM mindmap_share where mindmap_id = um.id
+                       SELECT FROM mindmap_share 
+                              WHERE mindmap_id = um.id
+                              AND status = :status
                    ) THEN 1 ELSE 0 END AS is_shared
                 FROM user_mindmap um
                 WHERE um.creator_id = :user

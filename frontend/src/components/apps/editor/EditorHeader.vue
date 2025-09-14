@@ -66,7 +66,7 @@ const props = defineProps<{
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger as-child>
-                        <ShareModal>
+                        <ShareModal :currentUser="props.user">
                             <Button variant="ghost">
                                 <Share2/>
                             </Button>

@@ -3,6 +3,7 @@ import {type ColumnDef, FlexRender, getCoreRowModel, useVueTable,} from '@tansta
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table";
 import {h} from "vue";
 import {goToPage} from "@/lib/utils.ts";
+import {Share2} from "lucide-vue-next";
 
 export interface TableRowData {
     id: number;
@@ -23,11 +24,12 @@ const columns: ColumnDef<TableRowData>[] = [
         accessorKey: 'name',
         header: () => h('div', 'Name'),
         cell: ({row}) => {
-            let shared = ''
-            if (row.original.is_shared) {
-                shared = ' <Share2/>'
-            }
-            return h('div', {class: 'font-medium'}, row.getValue('name') + shared)
+            const isShared = row.original.is_shared
+
+            return h('div', { class: 'font-medium inline-flex gap-1' }, [
+                row.getValue('name'),
+                isShared ? h(Share2, { class: 'size-5' }) : null
+            ])
         },
     },
     {

@@ -21,8 +21,9 @@ const header = ref();
 const user = ref();
 const vueFlowRef = ref();
 const savedData = ref(null);
+const isReadonly = ref(true);
 const route = useRoute();
-const {addNodes, removeNodes, getNodes, addEdges, getEdges, setNodes, setEdges} = useVueFlow()
+const {addNodes, removeNodes, getNodes, addEdges, getEdges, setNodes, setEdges, setInteractive} = useVueFlow()
 const mercureHost = import.meta.env.VITE_MERCURE_URL
 const host = import.meta.env.VITE_BACKEND_URL
 const { data } = useEventSource(
@@ -48,6 +49,10 @@ const resizeHandler = () => {
 };
 
 async function addNode() {
+    if (isReadonly.value) {
+        return;
+    }
+
     const position = findPosition()
 
     const newNode = {
@@ -88,6 +93,10 @@ async function save(data) {
 }
 
 function addChild(id) {
+    if (isReadonly.value) {
+        return;
+    }
+
     if (!id) return;
     addChildNode(id, getNodes, addNodes, addEdges);
     setTimeout(() => vueFlowRef.value?.fitView({duration: 500}), 100);
@@ -152,6 +161,10 @@ function addChildNode(nodeId, nodes, addNodes, addEdges) {
 }
 
 function addSibling(nodeId) {
+    if (isReadonly.value) {
+        return;
+    }
+
     if (!nodeId) return;
     const currentNode = getNodes.value.find(n => n.id === nodeId);
 
@@ -212,6 +225,10 @@ function findPosition() {
 }
 
 async function removeNode(id: string) {
+    if (isReadonly.value) {
+        return;
+    }
+
     if (await save({action: 'delete', node: {id: id}})) {
         removeNodes(id)
     }
@@ -237,6 +254,9 @@ onMounted(() => {
             if (response.status === 200) {
                 user.value = response.data.user
                 savedData.value = response.data.graph
+                isReadonly.value = user.value?.id !== response.data.map.creator.id
+                    && response.data.permission === 1
+                setInteractive(!isReadonly.value);
             }
         })
         .catch(error => {
@@ -289,6 +309,7 @@ const edges = ref([]);
                     :removeNode="removeNode"
                     :addChild="addChild"
                     :addSibling="addSibling"
+                    :isReadonly="isReadonly"
                     @update:data="(newData) => updateNodeData(nodeProps.id, newData)"
                 />
             </template>
