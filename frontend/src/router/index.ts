@@ -13,7 +13,7 @@ const router = createRouter({
             name: 'home',
             component: IndexView,
             meta: {
-                title: "The Greatest Mindmapping Software Ever",
+                title: "names are hard",
             }
         },
         {
@@ -21,7 +21,7 @@ const router = createRouter({
             name: 'login',
             component: LoginView,
             meta: {
-                title: "Login | The Greatest Mindmapping Software Ever",
+                title: "Login | names are hard",
             }
         },
         {
@@ -29,7 +29,7 @@ const router = createRouter({
             name: 'sign-up',
             component: SignUpView,
             meta: {
-                title: "Sign Up | The Greatest Mindmapping Software Ever",
+                title: "Sign Up | names are hard",
             }
         },
         {
@@ -37,7 +37,7 @@ const router = createRouter({
             name: 'dashboard',
             component: DashboardView,
             meta: {
-                title: "Home | The Greatest Mindmapping Software Ever",
+                title: "Home | names are hard",
             }
         },
         {
@@ -45,7 +45,7 @@ const router = createRouter({
             name: 'editor',
             component: EditorView,
             meta: {
-                title: "Mindmap | The Greatest Mindmapping Software Ever",
+                title: "Mindmap | names are hard",
             }
         },
     ],

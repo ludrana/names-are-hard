@@ -100,6 +100,9 @@ class MindmapController extends AbstractController
         return $this->json($this->mindmapHistoryRepository->findBy(['mindmap' => $mindmap], ['entryDate' => 'DESC']));
     }
 
+    /**
+     * @throws \JsonException
+     */
     #[Route('api/map/{id}', name: 'save_map', methods: ['POST'], format: 'json')]
     public function saveMap(
         #[CurrentUser] User           $user,
@@ -126,9 +129,11 @@ class MindmapController extends AbstractController
         $this->entityManager->persist($history);
         $this->entityManager->flush();
 
+        $updateData = json_decode($request->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        $updateData['senderId'] = $user->getId();
         $update = new Update(
             "https://localhost/api/map/{$mindmap->getId()}",
-            $request->getContent()
+            json_encode($updateData, JSON_THROW_ON_ERROR)
         );
         $hub->publish($update);
 

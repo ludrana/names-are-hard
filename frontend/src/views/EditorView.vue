@@ -23,7 +23,7 @@ const vueFlowRef = ref();
 const savedData = ref(null);
 const isReadonly = ref(true);
 const route = useRoute();
-const {addNodes, removeNodes, getNodes, addEdges, getEdges, setNodes, setEdges, setInteractive} = useVueFlow()
+const {addNodes, removeNodes, getNodes, addEdges, getEdges, setNodes, setEdges, setInteractive, onNodeDragStop} = useVueFlow()
 const mercureHost = import.meta.env.VITE_MERCURE_URL
 const host = import.meta.env.VITE_BACKEND_URL
 const { data } = useEventSource(
@@ -34,8 +34,9 @@ const { data } = useEventSource(
 })
 
 watch(data, (newData) => {
+    console.log(data, newData);
     if (newData) {
-        console.log(newData)
+        handleCollaborationEvent(JSON.parse(newData))
     }
 })
 
@@ -61,8 +62,10 @@ async function addNode() {
         type: 'custom',
         data: {
             label: 'New Node',
-            inputs: [],
-            outputs: []
+            data: {
+                text: '222222',
+                node: 'ffffff'
+            }
         }
     }
 
@@ -92,24 +95,29 @@ async function save(data) {
         })
 }
 
-function addChild(id) {
+async function addChild(id) {
     if (isReadonly.value) {
         return;
     }
 
     if (!id) return;
-    addChildNode(id, getNodes, addNodes, addEdges);
-    setTimeout(() => vueFlowRef.value?.fitView({duration: 500}), 100);
+    const data = addChildNode(id, getNodes);
+
+    if (!data) return;
+    if (await save(data)) {
+        addNodes([data.node])
+        addEdges([data.edge])
+        setTimeout(() => vueFlowRef.value?.fitView({duration: 500}), 100);
+    }
 }
 
-function addChildNode(nodeId, nodes, addNodes, addEdges) {
+function addChildNode(nodeId, nodes) {
     const horizontalSpacing = 250;
     const verticalSpacing = 100;
 
     const parentNode = nodes.value.find(n => n.id === nodeId);
 
     if (!parentNode) {
-        console.warn(`Parent node with ID ${nodeId} not found`);
         return;
     }
 
@@ -132,35 +140,33 @@ function addChildNode(nodeId, nodes, addNodes, addEdges) {
     const newPosition = {x: newX, y: newY};
 
     const newId = generateId();
-
     const newNode = {
         id: newId,
         type: 'custom',
         position: newPosition,
         data: {
             label: `New Node`,
-            parentId: parentNode.id
+            parentId: parentNode.id,
+            data: {
+                text: '222222',
+                node: 'ffffff'
+            }
         }
     };
 
-    addNodes([newNode]);
-
     const {sourceHandle, targetHandle} = getBestHandlesBetweenNodes(parentNode, newNode);
+    const newEdge = {
+        id: `edge-${parentNode.id}-${newId}`,
+        source: parentNode.id,
+        target: newId,
+        sourceHandle,
+        targetHandle,
+    }
 
-    addEdges([
-        {
-            id: `edge-${parentNode.id}-${newId}`,
-            source: parentNode.id,
-            target: newId,
-            sourceHandle,
-            targetHandle,
-        }
-    ]);
-
-    return newNode;
+    return {action: 'add', node: newNode, edge: newEdge};
 }
 
-function addSibling(nodeId) {
+async function addSibling(nodeId) {
     if (isReadonly.value) {
         return;
     }
@@ -169,30 +175,27 @@ function addSibling(nodeId) {
     const currentNode = getNodes.value.find(n => n.id === nodeId);
 
     if (!currentNode) {
-        console.warn(`Node with ID ${nodeId} not found`);
         return;
     }
 
     const parentId = currentNode.data.parentId;
+    const data = addChildNode(parentId, getNodes);
+    if (!data) return;
 
-    // If node has no parent, treat itself as parent ???
-    const effectiveParentId = parentId || nodeId;
-    addChildNode(effectiveParentId, getNodes, addNodes, addEdges);
-    setTimeout(() => vueFlowRef.value?.fitView({duration: 500}), 100);
+    if (await save(data)) {
+        addNodes([data.node])
+        addEdges([data.edge])
+        setTimeout(() => vueFlowRef.value?.fitView({duration: 500}), 100);
+    }
 }
 
 function getBestHandlesBetweenNodes(sourceNode, targetNode) {
     const dx = targetNode.position.x - sourceNode.position.x;
     const dy = targetNode.position.y - targetNode.position.y;
-
-    // Determine direction
-    const absX = Math.abs(dx);
-    const absY = Math.abs(dy);
-
     let sourceHandle = 's-right';
     let targetHandle = 't-left';
 
-    if (absX > absY) {
+    if (Math.abs(dx) > Math.abs(dy)) {
         // Horizontal: left/right
         if (dx < 0) {
             sourceHandle = 's-left';
@@ -234,12 +237,86 @@ async function removeNode(id: string) {
     }
 }
 
-function updateNodeData(id, newData) {
-    // todo partial update
-    const node = nodes.value.find(n => n.id === id);
-    if (node) {
-        node.data = newData;
+async function changeColor(id:string, color: string, type: string) {
+    if (isReadonly.value) {
+        return;
     }
+
+    if (!id) return;
+    const currentNode = getNodes.value.find(n => n.id === id);
+    if (!currentNode) return;
+
+    if (type === 'text') {
+        currentNode.data.data.text = color;
+    } else {
+        currentNode.data.data.node = color;
+    }
+}
+
+onNodeDragStop(({ event, nodes: changedNodes, node }) => {
+    if (!node) return;
+    updateNodeData(node.id, node);
+});
+
+async function updateNodeData(id, newData) {
+    if (isReadonly.value) return;
+
+    let node = nodes.value.find(n => n.id === id);
+    if (node) {
+        if (await save({action: 'edit', node: {...newData, selected: false}})) {
+            node = newData;
+        }
+    }
+}
+
+function handleCollaborationEvent(event) {
+    const { action, node, edge, senderId } = event
+    console.log(action, node, edge, senderId);
+
+    if (senderId === user.value.id) {
+        console.log('userId', user.value.id);
+        return
+    }
+
+    switch (action) {
+        case 'add':
+            if (node) {
+                addNodes([node])
+            }
+            if (edge) {
+                addEdges([edge])
+            }
+            break
+
+        case 'edit':
+            if (node) {
+                updateNodeInPlace(node)
+            }
+            if (edge) {
+                updateEdgeInPlace(edge)
+            }
+            break
+
+        case 'delete':
+            if (node) {
+                removeNode(node.id)
+            }
+            break
+    }
+}
+
+// Helper: Update existing node in place (VueFlow-reactive)
+function updateNodeInPlace(updatedNode) {
+    const existing = getNodes.value.find(n => n.id === updatedNode.id)
+    if (!existing) return
+    Object.assign(existing, updatedNode)
+}
+
+// Helper: Update existing edge in place
+function updateEdgeInPlace(updatedEdge) {
+    const existing = getEdges.value.find(e => e.id === updatedEdge.id)
+    if (!existing) return
+    Object.assign(existing, updatedEdge)
 }
 
 onMounted(() => {
@@ -306,11 +383,13 @@ const edges = ref([]);
                 <CustomNode
                     :data="nodeProps.data"
                     :id="nodeProps.id"
+                    :position="nodeProps.position"
                     :removeNode="removeNode"
                     :addChild="addChild"
                     :addSibling="addSibling"
                     :isReadonly="isReadonly"
-                    @update:data="(newData) => updateNodeData(nodeProps.id, newData)"
+                    :changeColor="changeColor"
+                    :update="updateNodeData"
                 />
             </template>
             <Controls/>

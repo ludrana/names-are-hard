@@ -4,37 +4,48 @@ import {Handle, Position} from "@vue-flow/core";
 import {NodeToolbar} from "@vue-flow/node-toolbar";
 import {Button} from "@/components/ui/button";
 import {Tooltip, TooltipContent, TooltipProvider, TooltipTrigger} from "@/components/ui/tooltip";
-import {Baseline, EllipsisVertical, Image, Palette, Paperclip, Smile, Text, Trash2, Workflow} from "lucide-vue-next";
+import {EllipsisVertical, Image, Paperclip, Smile, Text, Trash2} from "lucide-vue-next";
 import {Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger} from "@/components/ui/menubar";
-import {ref} from "vue";
+import {computed, isReadonly, ref} from "vue";
 import {ColorPicker} from "primevue";
 
 interface NodeData {
     label: string,
     toolbarVisible: boolean
     toolbarPosition: Position
+    data: {
+        text: string,
+        node: string,
+    }
 }
 
 interface Props {
     id: string,
+    position: {
+        x: number,
+        y: number
+    },
     data: NodeData,
     removeNode: Function,
     addChild: Function,
     addSibling: Function,
+    changeColor: Function,
+    update: Function,
     isReadonly: boolean,
 }
 
 const props = defineProps<Props>()
 
-const emit = defineEmits(['update:data']);
-
 const isEditing = ref(false);
 const localLabel = ref(props.data.label);
 const input = ref(null);
-const nodeColor = ref('abcdef');
-const textColor = ref('');
+
+const nodeColor = computed(() => props.data.data.node || 'ffffff')
+const textColor = computed(() => props.data.data.text || '222222')
 
 function startEditing() {
+    if (props.isReadonly) return;
+
     isEditing.value = true;
     // Focus input after next tick (after DOM update)
     setTimeout(() => input.value?.focus(), 0);
@@ -42,10 +53,12 @@ function startEditing() {
 
 function saveLabel() {
     if (localLabel.value.trim()) {
-        emit('update:data', {
-            ...props.data,
-            label: localLabel.value
-        });
+        props.update(props.id, {
+            id: props.id,
+            position: props.position,
+            type: 'custom',
+            data: {...props.data, label: localLabel.value}
+            })
         isEditing.value = false;
     }
 }
@@ -58,69 +71,15 @@ function saveLabel() {
     >
         <TooltipProvider>
             <Tooltip>
-                <!--                todo maybe not?-->
                 <TooltipTrigger as-child>
-                    <Button variant="ghost">
-                        <Workflow/>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Add connection</p>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger as-child>
-                    <Button variant="ghost">
-                        <Text/>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Add note</p>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger as-child>
-                    <Button variant="ghost">
-                        <Image/>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Add image</p>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger as-child>
-                    <Button variant="ghost">
-                        <Paperclip/>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Add file</p>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger as-child>
-                    <Button variant="ghost">
-                        <Smile/>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Add icon</p>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger as-child>
-                    <ColorPicker v-model="nodeColor"></ColorPicker>
+                    <ColorPicker
+                        :model-value="nodeColor"
+                        @valueChange="value => {
+                            changeColor(id, value, 'node');
+                            update(id, {id: id, position: position, type: 'custom', data: data})
+                        }"
+                    >
+                    </ColorPicker>
                 </TooltipTrigger>
                 <TooltipContent>
                     <p>Node color</p>
@@ -131,7 +90,14 @@ function saveLabel() {
             <Tooltip>
                 <TooltipTrigger as-child>
                     <Button variant="ghost">
-                        <ColorPicker v-model="textColor"></ColorPicker>
+                        <ColorPicker
+                            :model-value="textColor"
+                            @valueChange="value => {
+                                changeColor(id, value, 'text');
+                                update(id, {id: id, position: position, type: 'custom', data: props.data})
+                            }"
+                        >
+                        </ColorPicker>
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -161,22 +127,12 @@ function saveLabel() {
                 <MenubarContent>
                     <MenubarItem @click="addChild(id)">Add child</MenubarItem>
                     <MenubarItem @click="addSibling(id)">Add sibling</MenubarItem>
-                    <!--                    <MenubarSeparator/>-->
-                    <!--                    <MenubarItem>Cut-->
-                    <!--                        <MenubarShortcut>Ctrl+X</MenubarShortcut>-->
-                    <!--                    </MenubarItem>-->
-                    <!--                    <MenubarItem>Copy-->
-                    <!--                        <MenubarShortcut>Ctrl+C</MenubarShortcut>-->
-                    <!--                    </MenubarItem>-->
-                    <!--                    <MenubarItem>Paste-->
-                    <!--                        <MenubarShortcut>Ctrl+V</MenubarShortcut>-->
-                    <!--                    </MenubarItem>-->
                 </MenubarContent>
             </MenubarMenu>
         </Menubar>
     </NodeToolbar>
 
-    <div class="vue-flow__node-default">
+    <div class="vue-flow__node-default" :style="{background: `#${nodeColor}`}">
         <Handle id="t-top" type="target" :position="Position.Top" style="opacity: 0"/>
         <Handle id="s-top" type="source" :position="Position.Top" style="opacity: 0"/>
         <Handle id="t-right" type="target" :position="Position.Right" style="opacity: 0"/>
@@ -193,11 +149,20 @@ function saveLabel() {
                 @blur="saveLabel"
                 autofocus
                 class="border rounded px-2 py-1 text-sm w-full"
+                :style="{
+                    color: `#${textColor}`
+                }"
                 placeholder="Enter label"
             />
         </div>
 
-        <div v-else @dblclick="startEditing" class="cursor-pointer select-none">
+        <div v-else
+             @dblclick="startEditing"
+             class="cursor-pointer select-none"
+             :style="{
+                    color: `#${textColor}`
+                }"
+        >
             {{ localLabel || 'Double-click to edit' }}
         </div>
     </div>

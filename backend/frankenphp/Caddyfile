@@ -26,6 +26,7 @@
 		worker {
 			file ./public/index.php
 			env APP_RUNTIME Runtime\FrankenPhpSymfony\Runtime
+			num 16
 			{$FRANKENPHP_WORKER_CONFIG}
 		}
 	}

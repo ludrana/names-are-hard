@@ -7,6 +7,7 @@ import DashboardTable from "@/components/apps/dashboard/DashboardTable.vue";
 import {goToPage} from "@/lib/utils.ts";
 import {toast} from "vue-sonner";
 import {Toaster} from "@/components/ui/sonner";
+import ScrollUp from "@/components/ScrollUp.vue";
 
 let user = ref(null);
 const maps = ref([]);
@@ -37,6 +38,7 @@ onMounted(() => {
     <DashboardHeader v-if="user" :user="user" @update:user="updated => user = updated"/>
     <DashboardTable v-if="user" :data="maps"/>
     <Toaster/>
+    <ScrollUp/>
 </template>
 
 <style scoped>

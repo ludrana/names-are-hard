@@ -77,7 +77,7 @@ const props = defineProps<{
                     </div>
                     <h1 class="text-xl font-bold text-center">
                         Welcome to <br/>
-                        The Greatest Mindmapping Software Ever
+                        names are hard
                     </h1>
                     <div class="text-center text-sm">
                         Don't have an account?
